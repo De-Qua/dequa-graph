@@ -74,7 +74,7 @@ if requirement_path.exists():
 
 setuptools.setup(
     name="dequa_graph",
-    version="1.1.0",
+    version="2.0.0",
     author="DeQua",
     author_email="info@dequa.it",
     description="Graph library used by DeQua",
@@ -86,7 +86,7 @@ setuptools.setup(
         "Programming Language :: Python :: 3",
         "Operating System :: OS Independent",
     ],
-    python_requires='>=3.9',
+    python_requires='>=3.13',
     install_requires=install_requires,
     ext_modules=[cpp_ext],  # <--- Qui dici a setuptools di compilare il C++
     include_package_data=True,

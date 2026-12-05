@@ -138,7 +138,7 @@ def add_waterbus_to_street(graph, path_gtfs):
             last_v = None
             for idx, row in route_df.iterrows():
                 # logger.debug(f"\t{idx+1}/{len(route_df)}")
-                if row["end_stop_id"] is np.nan:
+                if pd.isna(row["end_stop_id"]):  # gtfs_kit string dtype uses pd.NA
                     continue
                 if (row["start_stop_id"] in missing_stops) or (row["end_stop_id"] in missing_stops):
                     logger.warning(f"Missing stop {row['start_stop_id']} in route {route_id}")

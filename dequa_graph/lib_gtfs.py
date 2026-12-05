@@ -26,17 +26,13 @@ def load_feed(path):
     if "route_short_name" in feed.stop_times.columns:
         feed.stop_times = feed.stop_times.drop(columns=["route_short_name"])
     # convert dates
-    feed.stop_times.loc[:, "arrival_time"] = pd.to_timedelta(
-        feed.stop_times["arrival_time"])
-    feed.stop_times.loc[:, "departure_time"] = pd.to_timedelta(
-        feed.stop_times["departure_time"])
-    feed.calendar.loc[:, "start_date"] = pd.to_datetime(
-        feed.calendar["start_date"])
-    feed.calendar.loc[:, "end_date"] = pd.to_datetime(
-        feed.calendar["end_date"])
+    # plain column assignment: since pandas 2 .loc[:, col] = ... keeps the old dtype
+    feed.stop_times["arrival_time"] = pd.to_timedelta(feed.stop_times["arrival_time"])
+    feed.stop_times["departure_time"] = pd.to_timedelta(feed.stop_times["departure_time"])
+    feed.calendar["start_date"] = pd.to_datetime(feed.calendar["start_date"])
+    feed.calendar["end_date"] = pd.to_datetime(feed.calendar["end_date"])
     if feed.calendar_dates is not None:
-        feed.calendar_dates.loc[:, "date"] = pd.to_datetime(
-            feed.calendar_dates["date"])
+        feed.calendar_dates["date"] = pd.to_datetime(feed.calendar_dates["date"])
     append_duration_to_stop_times(feed)
     append_shape_id_to_routes(feed)
     append_stop_to_shapes(feed)
@@ -300,8 +296,7 @@ def create_stops_for_round_trips(feed):
             # change the id
             original_stop["stop_id"] = new_id
             # append the new stop to the dataframe
-            feed.stops = feed.stops.append(
-                original_stop).reset_index(drop=True)
+            feed.stops = pd.concat([feed.stops, original_stop]).reset_index(drop=True)
         # update the stop id in the stop_times dataframe
         feed.stop_times.loc[idx, "stop_id"] = new_id
 
@@ -328,9 +323,9 @@ def get_shape_between_stops(feed, shape_id, stop_id_x, stop_id_y):
 
     if not shape_id:
         return sg.LineString()
-    if not stop_id_x or stop_id_x is np.nan:
+    if pd.isna(stop_id_x) or not stop_id_x:
         return sg.LineString()
-    if not stop_id_y or stop_id_y is np.nan:
+    if pd.isna(stop_id_y) or not stop_id_y:
         return sg.LineString()
     shp = feed.shapes[feed.shapes["shape_id"]
                       == shape_id].reset_index(drop=True)

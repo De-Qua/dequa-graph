@@ -40,11 +40,7 @@ from datetime import timedelta
 import numpy as np
 import collections
 
-from graph_tool import _prop, _check_prop_writable, \
-     _check_prop_scalar, _check_prop_vector, \
-     PropertyMap, GraphView, libcore
-
-from graph_tool.topology import shortest_path, shortest_distance
+from graph_tool.structure import shortest_path, shortest_distance
 from graph_tool.search import dijkstra_search
 
 from .geographic import find_closest_vertices

@@ -17,14 +17,12 @@
 
 #include "graph.hh"
 #include "graph_filtering.hh"
-#include "graph_properties.hh"
-#include "graph_selectors.hh"
-#include "graph_python_interface.hh"
+#include "properties.hh"
+#include "selectors.hh"
+#include "python_interface.hh"
 #include "numpy_bind.hh"
 #include "hash_map_wrap.hh"
 #include "graph_util.hh"
-#include "coroutine.hh"
-#include "../generation/sampler.hh"
 
 #include <boost/graph/dijkstra_shortest_paths_no_color_map.hpp>
 #include <boost/python.hpp>
@@ -171,12 +169,12 @@ public:
                   typename property_traits<DistMap>::value_type inf,
                   size_t target, std::vector<size_t> &reached,
                   WeightMap weight,
-                  typename vprop_map_t<double>::type time_from_source,
-                  typename eprop_map_t<double>::type time_edges,
-                  typename vprop_map_t<uint8_t>::type transport_property,
-                  typename eprop_map_t<vector<int32_t>>::type timetable_property,
-                  typename eprop_map_t<int32_t>::type direction_property,
-                  typename vprop_map_t<uint8_t>::type touched_v,
+                  vprop_map_t<double> time_from_source,
+                  eprop_map_t<double> time_edges,
+                  vprop_map_t<uint8_t> transport_property,
+                  eprop_map_t<vector<int32_t>> timetable_property,
+                  eprop_map_t<int32_t> direction_property,
+                  vprop_map_t<uint8_t> touched_v,
                   double transport_change_penalty,
                   double start_time_seconds)
         : _dist_map(dist_map), _max_dist(max_dist), _inf(inf),
@@ -329,12 +327,12 @@ private:
     std::vector<size_t> &_reached;
     // DynamicPropertyMapWrap _weight;
     WeightMap _weight;
-    typename vprop_map_t<double>::type _time_from_source;
-    typename eprop_map_t<double>::type _time_edges;
-    typename vprop_map_t<uint8_t>::type _transport;
-    typename eprop_map_t<vector<int32_t>>::type _timetable;
-    typename eprop_map_t<int32_t>::type _direction;
-    typename vprop_map_t<uint8_t>::type _touched_v;
+    vprop_map_t<double> _time_from_source;
+    eprop_map_t<double> _time_edges;
+    vprop_map_t<uint8_t> _transport;
+    eprop_map_t<vector<int32_t>> _timetable;
+    eprop_map_t<int32_t> _direction;
+    vprop_map_t<uint8_t> _touched_v;
     double _transport_change_penalty;
     double _start_time_seconds;
 };
@@ -349,12 +347,12 @@ struct dequa_do_djk_search
                     PredMap pred_map, WeightMap aweight, long double max_dist,
                     // PredMap pred_map, boost::any& aweight, long double max_dist,
                     std::vector<size_t> &reached, bool dag,
-                    typename vprop_map_t<double>::type time_from_source,
-                    typename eprop_map_t<double>::type time_edges,
-                    typename vprop_map_t<uint8_t>::type transport_property,
-                    typename eprop_map_t<vector<int32_t>>::type timetable_property,
-                    typename eprop_map_t<int32_t>::type direction_property,
-                    typename vprop_map_t<uint8_t>::type touched_v,
+                    vprop_map_t<double> time_from_source,
+                    eprop_map_t<double> time_edges,
+                    vprop_map_t<uint8_t> transport_property,
+                    eprop_map_t<vector<int32_t>> timetable_property,
+                    eprop_map_t<int32_t> direction_property,
+                    vprop_map_t<uint8_t> touched_v,
                     double transport_change_penalty,
                     double start_time_seconds) const
     {
@@ -419,39 +417,39 @@ struct dequa_do_djk_search
 };
 
 struct DequaProperties {
-    boost::any time_from_source;
-    boost::any time_edges;
-    boost::any transport_property;
-    boost::any timetable_property;
-    boost::any direction_property;
-    boost::any touched_v;
+    std::any time_from_source;
+    std::any time_edges;
+    std::any transport_property;
+    std::any timetable_property;
+    std::any direction_property;
+    std::any touched_v;
 };
 
 void dequa_get_dists(GraphInterface &gi, size_t source, boost::python::object tgt,
-                     boost::any dist_map, boost::any weight, boost::any pred_map,
+                     std::any dist_map, std::any weight, std::any pred_map,
                      long double max_dist, bool bf, std::vector<size_t> &reached,
                      DequaProperties props,
                     double start_time_seconds,
                     double transport_change_penalty)
 {
-    typedef property_map_type ::apply<int64_t, GraphInterface::vertex_index_map_t>::type pred_map_t;
+    typedef vprop_map_t<int64_t> pred_map_t;
 
-    pred_map_t pmap = any_cast<pred_map_t>(pred_map);
+    pred_map_t pmap = std::any_cast<pred_map_t>(pred_map);
 
-    typedef vprop_map_t<double>::type vprop_double;
-    typedef eprop_map_t<double>::type eprop_double;
-    typedef vprop_map_t<uint8_t>::type vprop_bool;
-    typedef eprop_map_t<vector<int32_t>>::type eprop_vecint;
-    typedef eprop_map_t<int32_t>::type eprop_int;
+    typedef vprop_map_t<double> vprop_double;
+    typedef eprop_map_t<double> eprop_double;
+    typedef vprop_map_t<uint8_t> vprop_bool;
+    typedef eprop_map_t<vector<int32_t>> eprop_vecint;
+    typedef eprop_map_t<int32_t> eprop_int;
 
     // std::cout << "siamo qua!";
 
-    vprop_double time_from_source = any_cast<vprop_double>(props.time_from_source);
-    eprop_double time_edges = any_cast<eprop_double>(props.time_edges);
-    vprop_bool transport_property = any_cast<vprop_bool>(props.transport_property);
-    vprop_bool touched_property = any_cast<vprop_bool>(props.touched_v);
-    eprop_vecint timetable_property = any_cast<eprop_vecint>(props.timetable_property);
-    eprop_int direction_property = any_cast<eprop_int>(props.direction_property);
+    vprop_double time_from_source = std::any_cast<vprop_double>(props.time_from_source);
+    eprop_double time_edges = std::any_cast<eprop_double>(props.time_edges);
+    vprop_bool transport_property = std::any_cast<vprop_bool>(props.transport_property);
+    vprop_bool touched_property = std::any_cast<vprop_bool>(props.touched_v);
+    eprop_vecint timetable_property = std::any_cast<eprop_vecint>(props.timetable_property);
+    eprop_int direction_property = std::any_cast<eprop_int>(props.direction_property);
     // vprop_double time_from_source;
     // eprop_double time_edges;
     // eprop_vecint timetable_property;
@@ -476,7 +474,7 @@ void dequa_get_dists(GraphInterface &gi, size_t source, boost::python::object tg
                    //           direction_property,
                    //           transport_change_penalty);
                    //  },
-                   //  writable_vertex_scalar_properties(),
+                   //  writable_scalar_vertex_properties,
                    //  edge_scalar_properties())(dist_map, weight);
                    [&](auto &&graph, auto &&a2, auto &&weight)
                    { return dequa_do_djk_search()(std::forward<decltype(graph)>(graph), source, tgt,
@@ -492,8 +490,8 @@ void dequa_get_dists(GraphInterface &gi, size_t source, boost::python::object tg
                                                   touched_property,
                                                   transport_change_penalty,
                                                   start_time_seconds); }, 
-                                                  writable_vertex_scalar_properties(),
-                                                  writable_edge_scalar_properties())(dist_map, weight);
+                                                  writable_scalar_vertex_properties,
+                                                  writable_scalar_edge_properties)(dist_map, weight);
 }
 
 BOOST_PYTHON_MODULE(lib_dequadistance)

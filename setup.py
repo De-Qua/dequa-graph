@@ -15,20 +15,23 @@ source_file = "src/dequa_get_dists.cc"
 ext_name = "lib_dequadistance"
 
 # Recupera i flag da pkg-config per graph-tool
-# Nota: graph-tool-py3.9 è specifico per Python 3.9. 
-# Se l'utente ha Python 3.10, potrebbe dover usare graph-tool-py3.10.
-# Qui proviamo a usare il nome dinamico o quello fisso se funziona.
-pkg_name = "graph-tool-py3.9" 
+# graph-tool >= 4 installa anche "graph-tool-py", indipendente dalla versione di Python
+pkg_name = "graph-tool-py"
 pkg_cflags = []
 pkg_libs = []
 
 try:
     # Esegui pkg-config
+    # look also in the current (conda) env, where graph-tool installs its .pc files
+    pkg_env = dict(os.environ)
+    pkg_env["PKG_CONFIG_PATH"] = os.pathsep.join(
+        p for p in [os.path.join(sys.prefix, "lib", "pkgconfig"), os.environ.get("PKG_CONFIG_PATH")] if p)
     result = subprocess.run(
-        ["pkg-config", "--cflags", "--libs", pkg_name], 
-        capture_output=True, 
-        text=True, 
-        check=False
+        ["pkg-config", "--cflags", "--libs", pkg_name],
+        capture_output=True,
+        text=True,
+        check=False,
+        env=pkg_env
     )
     
     if result.returncode == 0:
@@ -52,7 +55,7 @@ cpp_ext = Extension(
         "-O3", 
         "-fopenmp", 
         "-Wfatal-errors", 
-        "-std=gnu++17", 
+        "-std=gnu++23",  # graph-tool 4 headers use C++23 (std::views::zip)
         "-fPIC"
     ] + pkg_cflags,
     extra_link_args=pkg_libs,

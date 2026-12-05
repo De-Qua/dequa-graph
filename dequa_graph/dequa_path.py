@@ -1,10 +1,10 @@
-from graph_tool import _prop, _check_prop_writable, \
+from graph_tool import _check_prop as _prop, _check_prop_writable, \
      _check_prop_scalar, _check_prop_vector, \
      PropertyMap, GraphView, libcore
 
-from graph_tool.topology import shortest_distance
+from graph_tool.structure import shortest_distance
 
-import numpy, collections
+import numpy, collections, collections.abc
 
 from lib_dequadistance import dequa_get_dists, DequaProperties
 
@@ -19,7 +19,7 @@ def dequa_shortest_distance(g, source=None, target=None, weights=None,
 
 
     tgtlist = False
-    if isinstance(target, collections.Iterable):
+    if isinstance(target, collections.abc.Iterable):
         tgtlist = True
         target = numpy.asarray(target, dtype="int64")
     elif target is None:

@@ -1,9 +1,11 @@
-numpy==1.23.1
-shapely==1.7.1
-ipdb==0.13.7
-gtfs_kit==5.2.2
-pandas==1.2.3
-geopandas==0.11.0
-urllib3==1.26.9
-folium==0.18.0
-contextily==1.6.2
+# Minimum versions only: exact pins live in the backend environment.yml
+# numpy>=1.25 is required by graph-tool 4
+numpy>=1.25
+shapely>=2.0
+ipdb
+gtfs_kit
+# pandas 2.2.3 is the first release with Python 3.13 wheels
+pandas<3
+geopandas>=1.0
+folium
+contextily
